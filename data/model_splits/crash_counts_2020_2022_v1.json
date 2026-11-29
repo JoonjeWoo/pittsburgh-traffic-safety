@@ -1,0 +1,18 @@
+{
+  "split_id": "crash_counts_2020_2022_v1",
+  "created_utc": "2026-11-29T14:11:46.606657+00:00",
+  "method": "Simple random intersection split; sorted int_id, NumPy default_rng permutation",
+  "seed": 42,
+  "test_fraction": 0.2,
+  "test_count": 1318,
+  "train_count": 5268,
+  "eligible_count": 6586,
+  "geographic_blocking": false,
+  "outcome_stratification": false,
+  "initial_input_sha256": "52d3800758610edc728ea14fdaa5f3301c5933ecb990fdaacb3e57a9146790fb",
+  "eligible_outcomes_sha256": "19cfa439ad0859c578724f16ac805b32de48751cb1cf7e1f8e02a364111be9e5",
+  "membership_sha256": "286aa266628921b849462bc3804fe72e598aeebda33f53988fe5e2d980078796",
+  "reuse_policy": "Join future models by int_id. Never reshuffle. Compare on identical test IDs. Reject changed eligible IDs/outcomes rather than silently changing the benchmark.",
+  "scope": "2020-2022 total crash prediction at held-out intersections, not future-year forecasting",
+  "prior_analysis": "The full dataset was used for an earlier exploratory fit. Both evaluated models are now refitted from scratch without test outcomes. This is a development benchmark."
+}
