@@ -11,7 +11,10 @@ argoverse_sample/
 pittsburgh_sample/
 
 # Generated outputs
-outputs/
+outputs/*
+!outputs/eb_screening_v1/
+outputs/eb_screening_v1/*
+!outputs/eb_screening_v1/top_5_candidates.csv
 *.html
 pittsburgh_scenario_locations.csv
 

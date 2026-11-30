@@ -1,0 +1,21 @@
+CITYWIDE EB SCREENING - RESUME NOTES
+
+Run from project root: .venv-regression/Scripts/python.exe src/run_eb_screening.py
+Completed stages are reused automatically. No need to refit.
+
+1. fit: COMPLETE
+2. eb: COMPLETE
+3. shortlist: COMPLETE
+
+Scope: all 6,586 eligible intersections, original 2020-2022 crash window.
+Fixed specification: NB2; Gaussian neighborhood random intercept; legs 3/4/5+.
+AADT values/log terms and remaining predictors unchanged.
+Earlier validation results and saved train/test split remain untouched.
+Ranking: EB mean minus neighborhood baseline excluding the target count.
+Shortlist: five highest EB excess values among intersections with Argoverse coverage and positive scenario counts.
+Global coefficients/variances are estimated on all data and held fixed in this exclusion.
+This is screening for investigation, not a causal estimate of preventable crashes.
+Final engineering/location verification remains a separate task.
+
+Files: full_fit.json, full_model.npz, citywide_eb_ranking.csv, top_5_candidates.csv,
+original_15_eb.csv, screening_notes.txt; all under outputs/eb_screening_v1/.
