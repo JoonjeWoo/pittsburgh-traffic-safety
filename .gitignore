@@ -15,6 +15,8 @@ outputs/*
 !outputs/eb_screening_v1/
 outputs/eb_screening_v1/*
 !outputs/eb_screening_v1/top_5_candidates.csv
+!outputs/eb_screening_v1/full_coefficients.csv
+!outputs/eb_screening_v1/citywide_eb_ranking.csv
 *.html
 pittsburgh_scenario_locations.csv
 
