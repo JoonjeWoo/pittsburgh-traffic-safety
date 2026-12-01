@@ -36,6 +36,9 @@ Run in order from the repo root with `macro_gis/.venv/bin/python macro_gis/scrip
 | 2 | `02_build_intersections_osm.py` | `processed/pgh_intersections_2021.geojson`: 6,896 intersections (OSM, 1 Jul 2021) |
 | 3 | `03_build_intersection_table.py` | `outputs/pgh_intersections.csv`: the model table (also `processed/pgh_intersections_joined.geojson` for ArcGIS) |
 | 4 | `04_add_traffic_volumes.py` | adds `aadt_major`, `aadt_minor` and their sources to the same CSV and GeoJSON |
+| 5 | `05_build_risk_surface.py` | `processed/pgh_risk_intersections.geojson` (Nick's model results per intersection, for ArcGIS) and three 25 m GeoTIFF risk surfaces |
+
+Step 5 reads Nick's `outputs/eb_screening_v1/citywide_eb_ranking.csv`, so re-run it whenever that file changes.
 
 ## Intersection table: `data/outputs/pgh_intersections.csv`
 
@@ -151,6 +154,13 @@ NeurIPS 2021, so it was recorded in 2021 or earlier.
   route is treated as a bad count (4 segments; e.g. 197 vehicles/day on Penn Ave in the Strip between
   segments of 3,889 and 2,354), and those intersections fall back to a city count or the class median.
   This changed the busier-street volume at 12 intersections (Penn Ave 12th–15th St, W North Ave).
+- **Risk surface (1 Dec).** Built from Nick's Empirical Bayes expected crashes, not raw counts, so one bad
+  year counts for less at a quiet corner. Two forms on 25 m cells (EPSG:26917): each intersection's 25 m
+  circle carrying its expected crashes per year (the higher value where circles overlap), and a smoothed
+  surface (Gaussian, σ = 150 m) in crashes per km² per year, for expected crashes and for positive excess
+  crashes. As a check, 94% of the top 50 intersections by excess lie within 25 m of the city's High Injury
+  Network, against 20% of all intersections. The network is also built from crash records, so this shows
+  agreement, not independent validation.
 
 ## Known data limits
 
