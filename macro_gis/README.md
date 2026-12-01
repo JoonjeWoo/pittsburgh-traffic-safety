@@ -36,7 +36,7 @@ Run in order from the repo root with `macro_gis/.venv/bin/python macro_gis/scrip
 | 2 | `02_build_intersections_osm.py` | `processed/pgh_intersections_2021.geojson`: 6,896 intersections (OSM, 1 Jul 2021) |
 | 3 | `03_build_intersection_table.py` | `outputs/pgh_intersections.csv`: the model table (also `processed/pgh_intersections_joined.geojson` for ArcGIS) |
 | 4 | `04_add_traffic_volumes.py` | adds `aadt_major`, `aadt_minor` and their sources to the same CSV and GeoJSON |
-| 5 | `05_build_risk_surface.py` | `processed/pgh_risk_intersections.geojson` (Nick's model results per intersection, for ArcGIS) and three 25 m GeoTIFF risk surfaces |
+| 5 | `05_build_risk_surface.py` | `processed/pgh_risk_intersections.geojson` (Nick's model results and the infrastructure fields per intersection, for ArcGIS), three 25 m GeoTIFF risk surfaces and an Argoverse 2 coverage outline |
 
 Step 5 reads Nick's `outputs/eb_screening_v1/citywide_eb_ranking.csv`, so re-run it whenever that file changes.
 
@@ -161,6 +161,10 @@ NeurIPS 2021, so it was recorded in 2021 or earlier.
   crashes. As a check, 94% of the top 50 intersections by excess lie within 25 m of the city's High Injury
   Network, against 20% of all intersections. The network is also built from crash records, so this shows
   agreement, not independent validation.
+- **Argoverse 2 coverage (1 Dec).** `argoverse_coverage.geojson` outlines 150 m around the 1,183
+  intersections with Argoverse scenarios: 23 km², about 15% of the city (Downtown, Strip District,
+  Lawrenceville, Oakland, Shadyside, Bloomfield). The 13 highest-ranked intersections citywide all lie
+  outside it, so the five are the highest-ranked with vehicle data (citywide ranks 14–21).
 
 ## Known data limits
 

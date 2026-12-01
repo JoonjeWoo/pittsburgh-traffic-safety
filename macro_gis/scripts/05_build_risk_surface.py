@@ -13,6 +13,7 @@ Outputs (macro_gis/data/processed/, which Git ignores)
     pgh_risk_intersections.geojson   one point per modelled intersection with Nick's results (ArcGIS)
     pgh_risk_top5.geojson            the five Argoverse intersections, ranked (locator map)
     fifth_ave.geojson                Fifth Ave centerline, to highlight on the locator map
+    argoverse_coverage.geojson       area with Argoverse 2 scenarios (150 m around matched intersections)
     risk_intersections_25m.tif       expected crashes per year on each intersection's 25 m circle
     risk_surface_expected.tif        smoothed expected crashes per km² per year
     risk_surface_excess.tif          smoothed excess crashes per km² per year (intersections doing worse
@@ -65,6 +66,9 @@ CELL_M = 25               # raster cell size (team decision, 26 Nov)
 KEEP_ZONE_M = 100         # intersections up to 100 m outside the city are in the study area (step 2)
 SMOOTH_SIGMA_M = 150      # Gaussian smoothing: about one to two city blocks; most weight within ~450 m
 TOP_N_CHECK = (50, 100)   # High Injury Network check on the top-ranked intersections
+# Infrastructure carried into the risk layer (Map 3: what is already in place on the High Injury Network)
+INFRA = ["has_signal", "has_stop_sign", "has_crosswalk", "has_hiviz_crosswalk", "has_bike_lane", "max_lanes"]
+COVERAGE_M = 150          # Argoverse footprint: 150 m around each matched intersection, small gaps closed
 
 RENAME = {
     "model_baseline_loo_neighborhood": "model_pred",
@@ -104,7 +108,8 @@ def main() -> None:
     ints = gpd.read_file(PROCESSED / "pgh_intersections_joined.geojson").to_crs(UTM)
     eb = pd.read_csv(EB_DIR / "citywide_eb_ranking.csv").rename(columns=RENAME)
     top5 = pd.read_csv(EB_DIR / "top_5_candidates.csv")[["int_id", "argoverse_rank"]]
-    risk = ints[["int_id", "street_names", "neighborhood", "crashes_int", "vru_crashes_int", "geometry"]].merge(
+    risk = ints[["int_id", "street_names", "neighborhood", "crashes_int", "vru_crashes_int", *INFRA,
+                 "geometry"]].merge(
         eb[["int_id", "eb_rank", *RENAME.values()]], on="int_id", how="inner")
     risk = risk.merge(top5.rename(columns={"argoverse_rank": "top5"}), on="int_id", how="left")
     risk["top5"] = risk["top5"].fillna(0).astype(int)
@@ -165,7 +170,7 @@ def main() -> None:
     out[floats] = out[floats].round(3)
     cols = ["int_id", "street_names", "neighborhood", "crashes_int", "vru_crashes_int", "model_pred",
             "eb_expected", "eb_expected_yr", "eb_excess", "eb_excess_yr", "prob_worse", "eb_rank",
-            "argoverse", "scenarios", "top5", "on_hin", "geometry"]
+            "argoverse", "scenarios", "top5", "on_hin", *INFRA, "geometry"]
     out = out[cols].sort_values("eb_rank")
     paths["intersections"] = PROCESSED / "pgh_risk_intersections.geojson"
     out.to_crs(WGS84).to_file(paths["intersections"], driver="GeoJSON", COORDINATE_PRECISION=7)
@@ -179,6 +184,15 @@ def main() -> None:
     fifth["name"] = "Fifth Ave"
     paths["fifth"] = PROCESSED / "fifth_ave.geojson"
     fifth.to_crs(WGS84).to_file(paths["fifth"], driver="GeoJSON", COORDINATE_PRECISION=7)
+
+    # Where Argoverse 2 has scenarios: an outline of the matched intersections, not the exact routes driven.
+    covered = risk[risk["argoverse"] == 1]
+    footprint = (covered.buffer(COVERAGE_M).union_all().buffer(COVERAGE_M).buffer(-COVERAGE_M)
+                 .intersection(zone).simplify(10))
+    coverage = gpd.GeoDataFrame({"name": ["Argoverse 2 coverage"], "intersections": [len(covered)]},
+                                geometry=[footprint], crs=UTM)
+    paths["coverage"] = PROCESSED / "argoverse_coverage.geojson"
+    coverage.to_crs(WGS84).to_file(paths["coverage"], driver="GeoJSON", COORDINATE_PRECISION=7)
 
     # 6. Report.
     print(f"INTERSECTIONS WITH MODEL RESULTS: {len(risk):,} of {len(ints):,} "
@@ -199,6 +213,12 @@ def main() -> None:
     for n in TOP_N_CHECK:
         print(f"  top {n} by excess crashes:  {out.head(n)['on_hin'].mean():.0%}")
     print(f"  the five:                   {five['on_hin'].mean():.0%}")
+
+    first = int(out.loc[out["argoverse"] == 1, "eb_rank"].min())
+    print(f"\nARGOVERSE 2 COVERAGE: {footprint.area / 1e6:.0f} km², {footprint.area / city.area:.0%} of the city")
+    print(f"  highest-ranked intersection with Argoverse scenarios: citywide rank {first}")
+    print(f"  the {first - 1} ranked above it are a median "
+          f"{out.head(first - 1).distance(footprint).median() / 1000:.1f} km outside coverage")
 
     kept = np.nansum(expected) * CELL_M * CELL_M / 1e6 / risk["eb_expected_yr"].sum()
     print(f"\nRASTER GRID: {width} x {height} cells of {CELL_M} m, {UTM}")
